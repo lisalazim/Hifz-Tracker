@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} · Hifz Tracker{% endblock %}
+{% block content %}
+<p><a href="{% url 'tracker:dashboard' %}">← Dashboard</a></p>
+<div class="card">
+  <h1>{{ student.name }}</h1>
+  <p class="muted">NIS {{ student.student_id }} · {{ student.halaqah }}</p>
+  <p><span class="bar" style="width:260px"><span style="width:{{ percent }}%"></span></span> <strong>{{ percent }}%</strong> of Juz 30</p>
+  <a class="btn" href="{% url 'tracker:session_create' student.pk %}">Record a session</a>
+</div>
+
+<div class="card">
+  <h2>Recent sessions</h2>
+  <table>
+    <tr><th>Date</th><th>Type</th><th>Surah</th><th>Ayah</th><th>Grade</th><th>Notes</th></tr>
+    {% for s in sessions %}
+    <tr>
+      <td>{{ s.date }}</td>
+      <td>{{ s.get_kind_display }}</td>
+      <td>{{ s.surah.name }}</td>
+      <td>{{ s.ayah_start }}–{{ s.ayah_end }}</td>
+      <td><span class="tag {% if not s.passed %}fail{% endif %}">{{ s.grade }}</span></td>
+      <td class="muted">{{ s.notes }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">No sessions yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Progress by surah</h2>
+  <table>
+    <tr><th>Surah</th><th>Memorized</th><th></th></tr>
+    {% for r in by_surah %}
+    <tr>
+      <td>{{ r.surah }}</td>
+      <td class="muted">{{ r.done }} / {{ r.surah.ayah_count }}</td>
+      <td><span class="bar"><span style="width:{{ r.percent }}%"></span></span></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

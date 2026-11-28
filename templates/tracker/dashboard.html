@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Progress toward Juz 30 (Juz Amma), counted from passed ziyadah sessions only.</p>
+
+{% if needs_attention %}
+<div class="card alert">
+  <h2>Needs attention ({{ needs_attention|length }})</h2>
+  <p class="muted">No recitation session in the last {{ days }} days.</p>
+  <ul>
+    {% for r in needs_attention %}
+      <li><a href="{% url 'tracker:student_detail' r.student.pk %}">{{ r.student.name }}</a>
+        <span class="muted">— {{ r.student.halaqah }}, last session: {{ r.last.date|default:"never" }}</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% for g in groups %}
+<div class="card">
+  <h2>{{ g.halaqah.name }} <span class="muted">· mentor {{ g.halaqah.mentor.get_full_name|default:g.halaqah.mentor.username }}</span></h2>
+  <table>
+    <tr><th>Student</th><th>Progress</th><th>Last session</th><th></th></tr>
+    {% for r in g.rows %}
+    <tr>
+      <td><a href="{% url 'tracker:student_detail' r.student.pk %}">{{ r.student.name }}</a></td>
+      <td><span class="bar"><span style="width:{{ r.percent }}%"></span></span> {{ r.percent }}%</td>
+      <td class="muted">{{ r.last.date|default:"—" }}</td>
+      <td><a href="{% url 'tracker:session_create' r.student.pk %}">+ session</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="muted">No active students.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% empty %}
+<div class="card muted">You are not assigned to any halaqah yet.</div>
+{% endfor %}
+{% endblock %}
